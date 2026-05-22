@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attrezzature di Lavoro – Abbina il Rischio</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#33691e,#558b2f,#689f38);min-height:100vh;overflow:hidden;display:flex;justify-content:center;align-items:center}
+.container{background:#fff;width:800px;height:550px;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.header{background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;padding:11px 18px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.header h1{font-size:15px;font-weight:700}.header p{font-size:11px;opacity:.8;margin-top:1px}
+button{padding:7px 13px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;transition:all .2s}
+.btn-white{background:#fff;color:#1b5e20}.btn-white:hover{background:#e8f5e9}
+.btn-outline{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4)}.btn-outline:hover{background:rgba(255,255,255,.25)}
+.btn-group{display:flex;gap:8px}
+.content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.hidden{display:none!important}
+
+/* INSTRUCTIONS */
+.instr{padding:18px 24px;overflow-y:auto;flex:1}
+.instr h2{color:#1b5e20;font-size:16px;margin-bottom:10px}
+.instr p,.instr li{font-size:13px;line-height:1.6;color:#444;margin-bottom:5px}
+.instr ul{margin-left:18px;margin-bottom:10px}
+.law-note{background:#e8f5e9;border-left:4px solid #2e7d32;border-radius:7px;padding:10px 13px;font-size:12px;color:#1b5e20;margin:8px 0;line-height:1.5}
+.start-btn{background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;padding:11px 32px;font-size:14px;border-radius:8px;display:block;margin:14px auto 0}
+.start-btn:hover{transform:translateY(-2px)}
+
+/* GAME */
+.game-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:10px 14px;gap:8px}
+.score-row{display:flex;align-items:center;gap:12px;flex-shrink:0;font-size:12px;color:#555}
+.prog-bar{flex:1;height:6px;background:#eee;border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#1b5e20,#66bb6a);border-radius:3px;transition:width .4s}
+.score-lbl{font-weight:700;color:#1b5e20;white-space:nowrap}
+.check-btn{background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;padding:7px 18px;font-size:12px;border-radius:7px}
+.check-btn:disabled{background:#ccc;cursor:not-allowed}
+
+.game-body{flex:1;display:flex;gap:12px;overflow:hidden;min-height:0}
+
+/* LEFT: attrezzature */
+.att-col{width:200px;display:flex;flex-direction:column;flex-shrink:0}
+.att-col h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#555;margin-bottom:7px;flex-shrink:0}
+.att-inner{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.att-item{background:#fff;border:2px solid #a5d6a7;border-radius:8px;padding:8px 10px;cursor:grab;font-size:12px;color:#333;line-height:1.35;transition:all .2s;user-select:none;display:flex;align-items:center;gap:8px;font-weight:600}
+.att-item .att-ico{font-size:22px;flex-shrink:0}
+.att-item:hover{border-color:#2e7d32;transform:translateX(3px);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.att-item.placed{opacity:.2;pointer-events:none}
+
+/* RIGHT: rischi target */
+.rischi-col{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;overflow-y:auto}
+.rischi-col h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#555;margin-bottom:1px;flex-shrink:0}
+.risk-row{display:flex;align-items:stretch;gap:8px;flex-shrink:0;min-height:52px}
+.risk-lbl{width:170px;background:#f1f8e9;border:1.5px solid #c5e1a5;border-radius:7px;padding:7px 10px;font-size:11px;color:#33691e;font-weight:600;line-height:1.4;display:flex;align-items:center;flex-shrink:0}
+.drop-zone{flex:1;border:2px dashed #ccc;border-radius:7px;min-height:52px;display:flex;align-items:center;justify-content:center;padding:5px;transition:all .2s;font-size:11px;color:#bbb;text-align:center}
+.drop-zone.over{border-color:#2e7d32;background:#e8f5e9}
+.drop-zone.filled{border-style:solid;border-color:#2e7d32;background:#f1f8e9;justify-content:flex-start}
+.drop-content{display:flex;align-items:center;gap:6px;width:100%;padding:2px 4px;position:relative}
+.drop-content .d-ico{font-size:18px;flex-shrink:0}
+.drop-content .d-name{font-size:11px;font-weight:700;color:#1b5e20;flex:1;line-height:1.3}
+.drop-content .rm-btn{background:#9e9e9e;color:#fff;border:none;border-radius:50%;width:16px;height:16px;font-size:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.drop-zone.correct-z{border-color:#2e7d32;background:#e8f5e9}
+.drop-zone.wrong-z{border-color:#c62828;background:#ffebee}
+
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;justify-content:center;align-items:center}
+.modal.show{display:flex}
+.modal-box{background:#fff;border-radius:10px;padding:20px 22px;max-width:400px;width:90%;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.modal-box h3{color:#1b5e20;font-size:14px;margin-bottom:8px;border-bottom:1px solid #eee;padding-bottom:7px}
+.modal-box p{font-size:12px;line-height:1.6;color:#444}
+.modal-close{background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;padding:8px 22px;font-size:13px;border-radius:7px;width:100%;margin-top:13px;cursor:pointer;border:none;font-weight:600}
+
+/* FEEDBACK */
+.fb-page{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.fb-box{text-align:center;max-width:500px}
+.fb-icon{font-size:55px;margin-bottom:12px}
+.fb-box h2{font-size:22px;font-weight:700;color:#1b5e20;margin-bottom:8px}
+.fb-box p{font-size:13px;color:#555;line-height:1.6;margin-bottom:15px}
+.fb-score{background:#e8f5e9;border-radius:10px;padding:10px 20px;font-size:15px;font-weight:700;color:#2e7d32;margin-bottom:15px;display:inline-block}
+.fb-btns{display:flex;gap:10px;justify-content:center}
+.btn-prim{background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;padding:10px 24px;font-size:13px;border-radius:8px}
+.btn-sec{background:#78909c;color:#fff;padding:10px 24px;font-size:13px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>🔧 Attrezzature di Lavoro – Abbina il Rischio Principale</h1>
+      <p>Corso Base Lavoratori · Attrezzature – D.Lgs. 81/08 Titolo III</p>
+    </div>
+    <div class="btn-group">
+      <button class="btn-outline" onclick="resetGame()">🔄 Ricomincia</button>
+      <button class="btn-white" onclick="window.close()">✕ Torna al Corso</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- INSTRUCTIONS -->
+    <div id="instrPage" class="instr">
+      <h2>🎯 Obiettivo</h2>
+      <p>Ogni attrezzatura di lavoro ha un rischio principale associato al suo uso scorretto o alla mancata manutenzione. Trascina ogni attrezzatura sul rischio corrispondente.</p>
+      <div class="law-note">
+        📌 <b>Art. 71 D.Lgs. 81/08:</b> Il datore di lavoro mette a disposizione attrezzature idonee al lavoro e adeguatamente manutenute. Il lavoratore è tenuto ad utilizzarle correttamente, a segnalare guasti e a non apportare modifiche non autorizzate.
+      </div>
+      <ul>
+        <li>Trascina l'attrezzatura (colonna sinistra) sul rischio corretto (colonna destra)</li>
+        <li>Ad ogni abbinamento corretto comparirà un approfondimento normativo</li>
+        <li>Puoi rimuovere un'attrezzatura cliccando × prima di verificare</li>
+        <li>Clicca <strong>Verifica</strong> quando hai completato tutti gli abbinamenti</li>
+      </ul>
+      <button class="start-btn" onclick="startGame()">▶ Inizia il Gioco</button>
+    </div>
+
+    <!-- GAME -->
+    <div id="gamePage" class="game-wrap hidden">
+      <div class="score-row">
+        Abbinamenti: <span class="score-lbl"><span id="placedCount">0</span>/8</span>
+        <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+        <button class="check-btn" id="checkBtn" onclick="checkAnswers()" disabled>Verifica ✓</button>
+      </div>
+      <div class="game-body">
+        <div class="att-col">
+          <h3>Attrezzature</h3>
+          <div class="att-inner" id="attInner"></div>
+        </div>
+        <div class="rischi-col">
+          <h3>Rischio principale</h3>
+          <div id="rischiRows"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK -->
+    <div id="fbPage" class="fb-page hidden">
+      <div class="fb-box">
+        <div class="fb-icon">🔧</div>
+        <h2>Abbinamenti Completati!</h2>
+        <p>Riconoscere il rischio principale di ogni attrezzatura è il primo passo per usarla in sicurezza. Prima di usare un'attrezzatura verifica sempre: formazione ricevuta, DPI necessari, stato di manutenzione.</p>
+        <div class="fb-score" id="fbScore">–</div>
+        <div class="fb-btns">
+          <button class="btn-prim" onclick="resetGame()">🔄 Rigioca</button>
+          <button class="btn-sec" onclick="window.close()">Torna al Corso</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3 id="modalTitle"></h3>
+    <p id="modalBody"></p>
+    <button class="modal-close" onclick="closeModal()">Ho capito – Continua</button>
+  </div>
+</div>
+
+<script>
+const DATA=[
+  {
+    id:1, ico:'🪜', name:'Scala portatile',
+    rischio:'Caduta dall\'alto',
+    fb:'Art. 113 D.Lgs. 81/08: le scale portatili devono essere usate solo per lavori di breve durata, appoggiate con inclinazione corretta (1:4), con piedini antiscivolo e tenute ferme da un secondo lavoratore. Vietato l\'uso su superfici instabili o scivolose.'
+  },
+  {
+    id:2, ico:'⚙️', name:'Smerigliatrice angolare',
+    rischio:'Proiezione di schegge',
+    fb:'Art. 70-71 D.Lgs. 81/08: la smerigliatrice deve avere il disco integro, la protezione montata e girare alla velocità nominale del disco. Obbligatori occhiali/visiera, guanti e mascherina. Vietato usare dischi non idonei all\'attrezzatura.'
+  },
+  {
+    id:3, ico:'🚜', name:'Carrello elevatore',
+    rischio:'Rovesciamento e investimento',
+    fb:'Art. 71 D.Lgs. 81/08: il carrello elevatore richiede abilitazione specifica (Accordo Stato-Regioni 2012). Vietato trasportare persone sui forche, superare la portata nominale e circolare a velocità eccessiva. La cabina ROPS protegge in caso di ribaltamento.'
+  },
+  {
+    id:4, ico:'🔌', name:'Utensile elettrico portatile',
+    rischio:'Elettrocuzione e contatto',
+    fb:'Titolo III, Capo III D.Lgs. 81/08: gli utensili elettrici portatili devono essere in classe II (doppio isolamento) o collegati a impianto con differenziale. Vietato usarli con mani bagnate, in ambienti umidi senza protezione adeguata o con cavi danneggiati.'
+  },
+  {
+    id:5, ico:'🔩', name:'Tornio meccanico',
+    rischio:'Impigliamento organi rotanti',
+    fb:'All. V D.Lgs. 81/08: i macchinari a organi rotanti devono avere le protezioni fisse montate durante il funzionamento. VIETATI i guanti al tornio (rischio trascinamento). Capelli lunghi devono essere raccolti, abiti devono essere aderenti. Stop immediato per qualsiasi anomalia.'
+  },
+  {
+    id:6, ico:'✂️', name:'Cesoia industriale',
+    rischio:'Taglio e amputazione',
+    fb:'Art. 71 D.Lgs. 81/08: le cesoie devono avere protezioni sui lati di taglio e dispositivi di blocco. Obbligatori guanti antitaglio certificati. Vietato rimuovere le protezioni per velocizzare il lavoro. La manutenzione deve essere effettuata solo a macchina ferma e sezionata.'
+  },
+  {
+    id:7, ico:'💨', name:'Compressore d\'aria',
+    rischio:'Scoppio per sovrappressione',
+    fb:'Art. 71 D.Lgs. 81/08 e DM 329/2004: il compressore è un recipiente in pressione soggetto a verifiche periodiche INAIL. La valvola di sicurezza deve essere funzionante. Vietato superare la pressione massima nominale e modificare la taratura della valvola di sicurezza.'
+  },
+  {
+    id:8, ico:'🔦', name:'Saldatrice ad arco',
+    rischio:'Radiazioni ottiche e ustioni',
+    fb:'Titolo VIII D.Lgs. 81/08: la saldatura produce radiazioni UV/IR dannose per occhi e cute. Obbligatori maschera con filtro idoneo alla corrente usata, guanti in crosta, grembiule ignifugo. Vietato saldare senza schermature nei confronti di altri lavoratori vicini.'
+  },
+];
+
+let placed={}, draggedId=null, pendingModal=null;
+
+function startGame(){
+  placed={};
+  document.getElementById('attInner').innerHTML='';
+  document.getElementById('rischiRows').innerHTML='';
+  document.getElementById('placedCount').textContent='0';
+  document.getElementById('progFill').style.width='0%';
+  document.getElementById('checkBtn').disabled=true;
+
+  // Render attrezzature (shuffled)
+  [...DATA].sort(()=>Math.random()-.5).forEach(item=>{
+    const d=document.createElement('div');
+    d.className='att-item'; d.id='att_'+item.id; d.draggable=true;
+    d.innerHTML=`<span class="att-ico">${item.ico}</span>${item.name}`;
+    d.ondragstart=e=>{draggedId=item.id;e.dataTransfer.effectAllowed='move';};
+    document.getElementById('attInner').appendChild(d);
+  });
+
+  // Render rischi (shuffled)
+  const shuffled=[...DATA].sort(()=>Math.random()-.5);
+  shuffled.forEach(item=>{
+    const row=document.createElement('div'); row.className='risk-row';
+    const lbl=document.createElement('div'); lbl.className='risk-lbl'; lbl.textContent=item.rischio;
+    const zone=document.createElement('div'); zone.className='drop-zone'; zone.dataset.id=item.id;
+    zone.textContent='Trascina qui';
+    zone.ondragover=e=>{e.preventDefault();zone.classList.add('over');};
+    zone.ondragleave=()=>zone.classList.remove('over');
+    zone.ondrop=e=>onDrop(e,zone,item.id);
+    row.appendChild(lbl); row.appendChild(zone);
+    document.getElementById('rischiRows').appendChild(row);
+  });
+  showPage('gamePage');
+}
+
+function onDrop(e,zone,targetId){
+  e.preventDefault(); zone.classList.remove('over');
+  if(draggedId===null||placed[targetId]) return;
+  if(draggedId!==targetId){draggedId=null;return;} // only correct match accepted
+  const item=DATA.find(d=>d.id===draggedId);
+  placed[targetId]=draggedId;
+  document.getElementById('att_'+draggedId).classList.add('placed');
+  zone.classList.add('filled');
+  zone.innerHTML=`<div class="drop-content"><span class="d-ico">${item.ico}</span><span class="d-name">${item.name}</span><button class="rm-btn" onclick="removeItem(${targetId},this)">×</button></div>`;
+  const n=Object.keys(placed).length;
+  document.getElementById('placedCount').textContent=n;
+  document.getElementById('progFill').style.width=(n/DATA.length*100)+'%';
+  document.getElementById('checkBtn').disabled=n<DATA.length;
+  pendingModal={title:item.ico+' '+item.name+' → '+item.rischio, body:item.fb};
+  showModal();
+  draggedId=null;
+}
+
+function removeItem(targetId, btn){
+  const pid=placed[targetId];
+  delete placed[targetId];
+  document.getElementById('att_'+pid)?.classList.remove('placed');
+  const zone=btn.closest('.drop-zone');
+  zone.classList.remove('filled','correct-z','wrong-z');
+  zone.textContent='Trascina qui';
+  zone.ondragover=e=>{e.preventDefault();zone.classList.add('over');};
+  zone.ondragleave=()=>zone.classList.remove('over');
+  zone.ondrop=e=>onDrop(e,zone,targetId);
+  const n=Object.keys(placed).length;
+  document.getElementById('placedCount').textContent=n;
+  document.getElementById('progFill').style.width=(n/DATA.length*100)+'%';
+  document.getElementById('checkBtn').disabled=true;
+}
+
+function showModal(){
+  if(!pendingModal) return;
+  document.getElementById('modalTitle').textContent=pendingModal.title;
+  document.getElementById('modalBody').textContent=pendingModal.body;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+  pendingModal=null;
+  if(Object.keys(placed).length===DATA.length) setTimeout(()=>showPage('fbPage'),300);
+}
+
+function checkAnswers(){
+  let correct=0;
+  DATA.forEach(item=>{
+    const zone=document.querySelector(`.drop-zone[data-id="${item.id}"]`);
+    if(!zone) return;
+    const ok=placed[item.id]===item.id;
+    zone.classList.add(ok?'correct-z':'wrong-z');
+    if(ok) correct++;
+  });
+  document.getElementById('checkBtn').disabled=true;
+  setTimeout(()=>{
+    document.getElementById('fbScore').textContent='Corretti: '+correct+'/'+DATA.length;
+    showPage('fbPage');
+  },1200);
+}
+
+function resetGame(){showPage('instrPage');}
+function showPage(id){['instrPage','gamePage','fbPage'].forEach(p=>document.getElementById(p).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+</script>
+</body>
+</html>
